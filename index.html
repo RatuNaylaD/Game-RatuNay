@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Ular Tangga Peluang</title>
+<meta name="claude:search" content="Game edukasi ular tangga untuk 2–4 pemain dengan papan 50 kotak dan soal Matematika kelas 11 tentang peluang. Pemain melempar dadu, naik tangga, turun ular, dan menjawab 30 soal pilihan ganda dengan pembahasan. Tampilan ceria seperti permainan papan anak-anak.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--sky1:#6fd3ff;--sky2:#d6f6ff;--paper:#fff;--ink:#1d2a5b;--soft:#eef3ff;--navy:#1d2a5b;--yel:#ffb703;--box-sizing:border-box;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky1:#14204d;--sky2:#2a3d84;--paper:#243068;--ink:#f1f5ff;--soft:#31408a}}
+:root[data-theme="dark"]{--sky1:#14204d;--sky2:#2a3d84;--paper:#243068;--ink:#f1f5ff;--soft:#31408a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;color:var(--ink);background:linear-gradient(var(--sky1),var(--sky2)) fixed;font-weight:500;overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0;color:var(--navy)}
+button:focus-visible,input:focus-visible{outline:3px solid #ff4d6d;outline-offset:2px}
+.screen{display:none;min-height:100vh;padding:16px}
+.screen.on{display:block}
+.btn{background:var(--yel);font-weight:800;font-size:1.25rem;padding:10px 26px;border-radius:999px;box-shadow:0 5px 0 #c98600;transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #c98600}
+.btn:disabled{background:#c9cfe0;box-shadow:0 5px 0 #98a0b8;cursor:not-allowed;transform:none}
+.btn.alt{background:#fff;box-shadow:0 5px 0 #aab6e0}
+.btn.sm{font-size:1rem;padding:5px 16px}
+/* start */
+#s-start{text-align:center}
+.hero{max-width:640px;margin:0 auto;padding-top:6vh;position:relative}
+.hero h1{font-size:clamp(2.6rem,10vw,5.4rem);line-height:.95;margin:.2em 0;font-weight:800;color:#fff;-webkit-text-stroke:0;text-shadow:0 4px 0 #ff4d6d,0 8px 0 var(--navy),0 12px 18px rgba(0,0,0,.25);transform:rotate(-2deg)}
+.hero p{font-size:1.2rem;margin:1em auto 1.6em;max-width:30em}
+.hero .acts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.floaty{font-size:3.4rem;display:inline-block;animation:fl 3s ease-in-out infinite}
+.floaty:nth-child(2){animation-delay:-1s}.floaty:nth-child(3){animation-delay:-2s}
+@keyframes fl{50%{transform:translateY(-14px) rotate(10deg)}}
+.badge-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.badge-row span{background:var(--paper);padding:3px 14px;border-radius:99px;font-weight:700;font-size:.95rem}
+/* cards */
+.card{background:var(--paper);border-radius:24px;padding:22px;box-shadow:0 8px 0 rgba(29,42,91,.18);max-width:520px;margin:6vh auto 0}
+.card h2{margin:0 0 10px;font-size:1.8rem}
+.chips{display:flex;gap:8px;margin:8px 0 16px}
+.chip{flex:1;padding:8px;border-radius:14px;background:var(--soft);color:var(--ink);font-weight:700;font-size:1rem;border:3px solid transparent}
+.chip.sel{background:var(--yel);color:var(--navy);border-color:var(--navy)}
+.nm{display:flex;align-items:center;gap:10px;margin:8px 0}
+.nm i{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.25);flex:none}
+.nm input{flex:1;font:inherit;padding:8px 12px;border-radius:12px;border:2px solid #9fb0e6;background:var(--paper);color:var(--ink)}
+/* game */
+.top{display:flex;justify-content:space-between;align-items:center;max-width:1180px;margin:0 auto 10px;gap:8px}
+.top h3{margin:0;font-size:1.5rem;color:#fff;text-shadow:0 2px 0 var(--navy),0 3px 6px rgba(0,0,0,.3)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;max-width:1180px;margin:0 auto;align-items:start}
+.boardbox{background:#fff7d6;padding:10px;border-radius:22px;box-shadow:0 8px 0 rgba(29,42,91,.25);border:4px solid var(--navy)}
+#board{position:relative;aspect-ratio:2/1;container-type:inline-size}
+#cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(5,1fr);gap:.4cqw}
+.cell{position:relative;border-radius:8%;color:var(--navy)}
+.c0{background:#ffd6e0}.c1{background:#d4f4dd}.c2{background:#d6ecff}.c3{background:#fff0b3}
+.cell b{position:absolute;left:7%;top:2%;font-size:clamp(8px,1.8cqw,18px)}
+.cell .q{position:absolute;right:8%;bottom:8%;width:36%;aspect-ratio:1;background:#fff;color:#e63946;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:clamp(8px,2cqw,20px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.cell .fin{position:absolute;inset:0;display:grid;place-items:center;font-size:3.4cqw}
+#svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pawn{position:absolute;width:3.8%;aspect-ratio:1;transform:translate(-50%,-50%);transition:left .28s ease,top .28s ease;z-index:3}
+.pawn span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;border:.35cqw solid #fff;box-shadow:0 .5cqw 0 rgba(0,0,0,.3);color:#fff;font-weight:800;font-size:clamp(8px,1.7cqw,17px);text-shadow:0 1px 1px rgba(0,0,0,.5)}
+.pawn.act span{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 .5cqw 0 rgba(0,0,0,.3),0 0 0 .7cqw rgba(255,255,255,.7)}}
+.panel{display:flex;flex-direction:column;gap:12px}
+.box{background:var(--paper);border-radius:20px;padding:14px;box-shadow:0 6px 0 rgba(29,42,91,.18)}
+.turn{font-weight:800;font-size:1.3rem;display:flex;align-items:center;gap:8px}
+.turn i{width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--navy)}
+.dicerow{display:flex;align-items:center;gap:14px;margin-top:10px}
+#dice{width:68px;height:68px;flex:none;background:#fff;border-radius:16px;border:3px solid var(--navy);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:8px;box-shadow:0 5px 0 rgba(29,42,91,.3)}
+#dice i{border-radius:50%;margin:12%}
+#dice i.d{background:var(--navy)}
+#dice.roll{animation:rl .45s linear infinite}
+@keyframes rl{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(100deg) translateY(-14px)}50%{transform:rotate(200deg) translateY(0)}75%{transform:rotate(290deg) translateY(-10px)}100%{transform:rotate(360deg) translateY(0)}}
+#msg{margin-top:10px;min-height:2.8em;font-size:1rem;line-height:1.25}
+.pl{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:14px;border:3px solid transparent}
+.pl.act{background:var(--soft);border-color:var(--yel)}
+.pl i{width:28px;height:28px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--navy);flex:none}
+.pl div{flex:1;min-width:0;line-height:1.1}
+.pl strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl small{opacity:.8}
+.pl em{font-style:normal;font-weight:800;font-size:1.15rem}
+.leg{font-size:.85rem;line-height:1.5}
+/* modals */
+.modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(20,30,80,.6);z-index:50;padding:14px;overflow:auto}
+.modal.on{display:grid}
+.mc{background:var(--paper);border-radius:26px;padding:22px;max-width:520px;width:100%;box-shadow:0 10px 0 rgba(0,0,0,.25);animation:pop .3s cubic-bezier(.3,1.6,.5,1);max-height:94vh;overflow:auto}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.mc h2{margin:0 0 8px;font-size:1.7rem}
+.mc ol{padding-left:1.3em;margin:8px 0 16px;line-height:1.4}
+.tag{display:inline-block;padding:2px 12px;border-radius:99px;font-weight:800;font-size:.9rem;color:var(--navy);margin-right:6px}
+.t0{background:#8de8a8}.t1{background:#ffd75e}.t2{background:#ff9aa8}
+.qt{font-size:1.25rem;font-weight:700;margin:12px 0;line-height:1.3}
+.opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--soft);color:var(--ink);padding:10px 12px;border-radius:14px;margin:7px 0;font-weight:600;font-size:1.05rem;border:3px solid transparent}
+.opt:hover:not(:disabled){border-color:var(--yel)}
+.opt b{background:var(--navy);color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;flex:none}
+.opt.ok{background:#8de8a8;color:var(--navy);border-color:#1b9e4b}
+.opt.no{background:#ffb3bd;color:var(--navy);border-color:#d6304a}
+.opt:disabled{cursor:default}
+.fb{margin-top:12px;padding:12px;border-radius:16px;line-height:1.35}
+.fb.ok{background:#d4f6df;color:#12512a}.fb.no{background:#ffdfe3;color:#6a1522}
+.fb h3{margin:0 0 4px;font-size:1.3rem}
+.rank{list-style:none;padding:0;margin:12px 0}
+.rank li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:14px;background:var(--soft);margin:6px 0}
+.rank li:first-child{background:var(--yel);color:var(--navy);font-weight:800}
+.rank span{flex:1}
+.cf{position:fixed;top:-20px;width:10px;height:14px;z-index:60;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (max-width:860px){.layout{grid-template-columns:1fr}.boardbox{padding:6px;border-width:3px}.screen{padding:10px}}
+@media (prefers-reduced-motion:reduce){.floaty,.pawn.act span,#dice.roll{animation:none}}
+</style>
+</head>
+<body>
+
+<section id="s-start" class="screen on">
+  <div class="hero">
+    <div><span class="floaty">🐍</span><span class="floaty">🎲</span><span class="floaty">🪜</span></div>
+    <h1>Ular Tangga Peluang</h1>
+    <p>Lempar dadu, panjat tangga, hindari ular, dan jawab soal peluang untuk melaju ke kotak 50!</p>
+    <div class="acts">
+      <button class="btn" id="bStart">Mulai</button>
+      <button class="btn alt" data-rules>Petunjuk</button>
+    </div>
+    <div class="badge-row"><span>2–4 pemain</span><span>30 soal</span><span>Matematika kelas 11</span></div>
+  </div>
+</section>
+
+<section id="s-setup" class="screen">
+  <div class="card">
+    <h2>Siapa yang bermain?</h2>
+    <div>Jumlah pemain</div>
+    <div class="chips" id="cnt"></div>
+    <div id="names"></div>
+    <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+      <button class="btn alt sm" id="bBack">Kembali</button>
+      <button class="btn" id="bGo" style="flex:1">Mulai Bermain</button>
+    </div>
+  </div>
+</section>
+
+<section id="s-game" class="screen">
+  <div class="top">
+    <h3>🎲 Ular Tangga Peluang</h3>
+    <div style="display:flex;gap:8px">
+      <button class="btn alt sm" data-rules>Petunjuk</button>
+      <button class="btn alt sm" id="bMenu">Menu</button>
+    </div>
+  </div>
+  <div class="layout">
+    <div class="boardbox">
+      <div id="board"><div id="cells"></div><svg id="svg" viewBox="0 0 1000 500"></svg></div>
+    </div>
+    <div class="panel">
+      <div class="box">
+        <div class="turn"><i id="tc"></i><span id="tn"></span></div>
+        <div class="dicerow">
+          <div id="dice" aria-label="Dadu"></div>
+          <button class="btn" id="rollBtn" style="flex:1">Lempar Dadu</button>
+        </div>
+        <div id="msg" aria-live="polite"></div>
+      </div>
+      <div class="box" id="players"></div>
+      <div class="box leg">🪜 Tangga: naik &nbsp; 🐍 Ular: turun &nbsp; ❓ Kotak soal<br>Jawab benar: dapat poin + bonus 1 langkah.</div>
+    </div>
+  </div>
+</section>
+
+<div class="modal" id="m-rules"><div class="mc">
+  <h2>📖 Petunjuk Permainan</h2>
+  <ol>
+    <li>Pemain melempar dadu secara bergantian. Semua pion mulai dari kotak 1.</li>
+    <li>Pion maju sesuai angka dadu.</li>
+    <li>Berhenti di kotak ❓? Jawab soal peluang terlebih dahulu.</li>
+    <li>Jawaban benar: dapat poin (mudah 10, sedang 20, sulit 30) dan bonus maju 1 langkah. Jawaban salah: tidak ada bonus.</li>
+    <li>Berhenti di pangkal tangga: naik ke ujung tangga.</li>
+    <li>Berhenti di kepala ular: turun ke ujung ekor ular.</li>
+    <li>Menuju kotak 50 butuh angka dadu yang pas. Jika angka terlalu besar, pion tetap di tempat.</li>
+    <li>Pemain pertama yang mencapai kotak 50 menang!</li>
+  </ol>
+  <button class="btn" data-close style="width:100%">Mengerti</button>
+</div></div>
+
+<div class="modal" id="m-q"><div class="mc" id="qc"></div></div>
+<div class="modal" id="m-win"><div class="mc" id="wc" style="text-align:center"></div></div>
+
+<script>
+const Q=[
+[0,"Ruang sampel pada pelemparan sebuah koin adalah…",["{A, G}","{A}","{A, A, G, G}","{1, 2, 3, 4}"],"Koin punya dua sisi: Angka (A) dan Gambar (G). Jadi S = {A, G} dan n(S) = 2."],
+[0,"Banyak anggota ruang sampel pada pelemparan sebuah dadu bersisi enam adalah…",["6","3","12","36"],"S = {1, 2, 3, 4, 5, 6}, sehingga n(S) = 6."],
+[0,"Setiap anggota dari ruang sampel disebut…",["titik sampel","kejadian","frekuensi harapan","komplemen"],"Titik sampel adalah setiap hasil yang mungkin muncul pada suatu percobaan, yaitu anggota ruang sampel."],
+[0,"Peluang muncul mata dadu genap pada pelemparan sebuah dadu adalah…",["1/2","1/6","1/3","2/3"],"A = {2, 4, 6}, n(A) = 3 dan n(S) = 6. P(A) = n(A)/n(S) = 3/6 = 1/2."],
+[0,"Peluang suatu kejadian yang pasti terjadi adalah…",["1","0","1/2","2"],"Kejadian pasti selalu terjadi, sehingga peluangnya 1. Nilai peluang selalu berada pada 0 ≤ P ≤ 1."],
+[0,"Peluang suatu kejadian yang mustahil terjadi adalah…",["0","1","1/2","tidak terhingga"],"Kejadian mustahil tidak mungkin terjadi, sehingga peluangnya 0. Contoh: muncul mata dadu 7 pada satu dadu biasa."],
+[0,"Satu kartu diambil acak dari satu set kartu bridge (52 kartu). Peluang terambil kartu As adalah…",["1/13","1/52","1/4","4/13"],"Ada 4 kartu As dari 52 kartu. P = 4/52 = 1/13."],
+[0,"Jika peluang hujan esok hari adalah 0,3, maka peluang esok tidak hujan adalah…",["0,7","0,3","0,6","0,5"],"Peluang komplemen: P(A′) = 1 − P(A) = 1 − 0,3 = 0,7."],
+[0,"Sebuah koin dilempar 100 kali. Frekuensi harapan munculnya sisi Angka adalah…",["50 kali","25 kali","100 kali","200 kali"],"Fh = P(A) × n = 1/2 × 100 = 50 kali."],
+[0,"Dalam kantong ada 3 kelereng merah dan 2 biru. Satu kelereng diambil acak. Peluang terambil merah adalah…",["3/5","2/5","1/3","1/2"],"n(merah) = 3 dan n(S) = 5. P = 3/5."],
+[1,"Dua dadu dilempar bersamaan. Peluang jumlah mata dadu 7 adalah…",["1/6","1/12","1/9","5/36"],"Pasangan berjumlah 7: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1) = 6 cara. n(S) = 36, jadi P = 6/36 = 1/6."],
+[1,"Dua koin dilempar bersamaan. Peluang muncul paling sedikit satu Angka adalah…",["3/4","1/4","1/2","2/3"],"S = {AA, AG, GA, GG}. Paling sedikit satu Angka: AA, AG, GA = 3 titik sampel. Atau 1 − P(GG) = 1 − 1/4 = 3/4."],
+[1,"A dan B kejadian saling lepas dengan P(A) = 0,3 dan P(B) = 0,4. Nilai P(A ∪ B) adalah…",["0,7","0,12","0,1","0,3"],"Untuk kejadian saling lepas, P(A ∪ B) = P(A) + P(B) = 0,3 + 0,4 = 0,7."],
+[1,"Diketahui P(A) = 0,5, P(B) = 0,4, dan P(A ∩ B) = 0,2. Nilai P(A ∪ B) adalah…",["0,7","0,9","0,5","1,1"],"Kejadian tidak saling lepas: P(A ∪ B) = P(A) + P(B) − P(A ∩ B) = 0,5 + 0,4 − 0,2 = 0,7."],
+[1,"Sebuah dadu dilempar 120 kali. Frekuensi harapan muncul mata dadu prima adalah…",["60 kali","20 kali","40 kali","80 kali"],"Prima: 2, 3, 5, jadi P = 3/6 = 1/2. Fh = 1/2 × 120 = 60 kali."],
+[1,"Banyak anggota ruang sampel pada pelemparan tiga koin sekaligus adalah…",["8","6","9","16"],"Setiap koin punya 2 kemungkinan, sehingga n(S) = 2 × 2 × 2 = 8."],
+[1,"Kotak berisi 4 bola merah dan 6 bola putih. Dua bola diambil sekaligus. Peluang keduanya merah adalah…",["2/15","4/25","1/5","2/5"],"n(S) = C(10,2) = 45 dan n(A) = C(4,2) = 6. P = 6/45 = 2/15."],
+[1,"Kejadian A dan B saling bebas dengan P(A) = 1/2 dan P(B) = 1/3. Nilai P(A ∩ B) adalah…",["1/6","5/6","1/5","2/3"],"Kejadian saling bebas: P(A ∩ B) = P(A) × P(B) = 1/2 × 1/3 = 1/6."],
+[1,"Sebuah dadu dilempar sekali. Peluang muncul mata dadu kurang dari 3 atau lebih dari 4 adalah…",["2/3","1/3","1/2","5/6"],"Kurang dari 3: {1, 2}. Lebih dari 4: {5, 6}. Kedua kejadian saling lepas, jadi P = 2/6 + 2/6 = 4/6 = 2/3."],
+[1,"Satu kartu diambil dari satu set kartu bridge. Peluang terambil kartu hati atau As adalah…",["4/13","17/52","1/2","5/26"],"Hati = 13, As = 4, As hati = 1 (beririsan). P = 13/52 + 4/52 − 1/52 = 16/52 = 4/13."],
+[2,"Dua dadu dilempar bersamaan. Peluang jumlah mata dadu 9 atau 10 adalah…",["7/36","5/36","1/4","1/6"],"Jumlah 9: 4 cara, jumlah 10: 3 cara, keduanya saling lepas. P = (4 + 3)/36 = 7/36."],
+[2,"Peluang Ani lulus tes adalah 0,8 dan peluang Budi lulus adalah 0,7 (saling bebas). Peluang paling sedikit satu dari mereka lulus adalah…",["0,94","0,56","0,90","0,98"],"P(paling sedikit satu lulus) = 1 − P(keduanya gagal) = 1 − (0,2 × 0,3) = 1 − 0,06 = 0,94."],
+[2,"Tiga koin dilempar bersamaan. Peluang muncul tepat dua Angka adalah…",["3/8","1/8","1/2","1/4"],"Kejadian: AAG, AGA, GAA = 3 titik sampel. n(S) = 8, jadi P = 3/8."],
+[2,"Kotak berisi 5 bola merah dan 3 bola biru. Dua bola diambil satu per satu tanpa pengembalian. Peluang terambil merah lalu biru adalah…",["15/56","15/64","3/7","5/14"],"P(merah) = 5/8. Setelah itu sisa 7 bola, dengan 3 biru, jadi P(biru) = 3/7. P = 5/8 × 3/7 = 15/56."],
+[2,"Peluang sebuah produk cacat adalah 0,02. Dari 2.500 produk, frekuensi harapan produk cacat adalah…",["50 unit","25 unit","100 unit","125 unit"],"Fh = P × n = 0,02 × 2.500 = 50 unit."],
+[2,"Dari 10 siswa (6 putra dan 4 putri) dipilih 3 orang sebagai pengurus. Peluang ketiganya putri adalah…",["1/30","1/10","1/6","1/15"],"n(S) = C(10,3) = 120 dan n(A) = C(4,3) = 4. P = 4/120 = 1/30."],
+[2,"Dua dadu dilempar bersamaan. Peluang jumlah mata dadu merupakan bilangan prima adalah…",["5/12","1/3","1/2","7/18"],"Jumlah prima: 2 (1 cara), 3 (2), 5 (4), 7 (6), 11 (2) = 15 cara. P = 15/36 = 5/12."],
+[2,"Diketahui P(A) = 0,6, P(B) = 0,5, dan P(A ∪ B) = 0,8. Nilai P(A ∩ B) adalah…",["0,3","0,1","0,2","0,4"],"P(A ∪ B) = P(A) + P(B) − P(A ∩ B), maka 0,8 = 1,1 − P(A ∩ B), sehingga P(A ∩ B) = 0,3."],
+[2,"Dua dadu dilempar 180 kali. Frekuensi harapan muncul jumlah mata dadu 8 adalah…",["25 kali","20 kali","30 kali","36 kali"],"Jumlah 8: (2,6), (3,5), (4,4), (5,3), (6,2) = 5 cara, P = 5/36. Fh = 5/36 × 180 = 25 kali."],
+[2,"Empat koin dilempar bersamaan. Peluang muncul paling sedikit satu Angka adalah…",["15/16","1/16","7/8","3/4"],"Komplemen dari “paling sedikit satu Angka” adalah “semuanya Gambar” dengan peluang (1/2)⁴ = 1/16. Jadi P = 1 − 1/16 = 15/16."]
+];
+const SNAKES={47:26,38:20,31:9,44:23},LADDERS={3:22,8:29,15:36,28:48},QSQ=new Set([5,11,13,17,19,25,30,33,40,42,46,49]);
+const COLORS=['#ff4d6d','#2d9cff','#2fc76a','#f5a300'],LV=['Mudah','Sedang','Sulit'],PTS=[10,20,30];
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let P=[],turn=0,busy=false,nP=2,names=['','','',''],used=new Set(),cur=null;
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function modal(id,on){$(id).classList.toggle('on',on)}
+function xy(n){const r=Math.floor((n-1)/10),c=r%2?9-(n-1)%10:(n-1)%10;return[(c+.5)*10,(4-r+.5)*20]}
+
+/* setup */
+function renderSetup(){
+  $('#cnt').innerHTML=[2,3,4].map(n=>`<button class="chip ${n===nP?'sel':''}" data-n="${n}">${n} Pemain</button>`).join('');
+  $('#names').innerHTML=Array.from({length:nP},(_,i)=>`<label class="nm"><i style="background:${COLORS[i]}"></i><input maxlength="12" placeholder="Pemain ${i+1}" aria-label="Nama pemain ${i+1}"></label>`).join('');
+  document.querySelectorAll('#names input').forEach((el,i)=>{el.value=names[i];el.oninput=()=>names[i]=el.value});
+  document.querySelectorAll('#cnt .chip').forEach(b=>b.onclick=()=>{nP=+b.dataset.n;renderSetup()});
+}
+
+/* board */
+function build(){
+  let h='';
+  for(let n=1;n<=50;n++){const r=Math.floor((n-1)/10),c=r%2?9-(n-1)%10:(n-1)%10;
+    h+=`<div class="cell c${(r+c)%4}" style="grid-row:${5-r};grid-column:${c+1}"><b>${n}</b>${QSQ.has(n)?'<span class="q">?</span>':''}${n==50?'<span class="fin">🏆</span>':''}</div>`}
+  $('#cells').innerHTML=h;
+  let s='';
+  const pt=n=>{const[a,b]=xy(n);return[a*10,b*5]};
+  for(const a in LADDERS){
+    const[x1,y1]=pt(+a),[x2,y2]=pt(LADDERS[a]),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),px=-dy/L*14,py=dx/L*14;
+    s+=`<g stroke-linecap="round"><line x1="${x1+px}" y1="${y1+py}" x2="${x2+px}" y2="${y2+py}" stroke="#8b5a2b" stroke-width="8"/><line x1="${x1-px}" y1="${y1-py}" x2="${x2-px}" y2="${y2-py}" stroke="#8b5a2b" stroke-width="8"/>`;
+    const k=Math.max(2,Math.floor(L/36));
+    for(let i=0;i<k;i++){const t=(i+.5)/k,cx=x1+dx*t,cy=y1+dy*t;s+=`<line x1="${cx+px}" y1="${cy+py}" x2="${cx-px}" y2="${cy-py}" stroke="#e0a45c" stroke-width="6"/>`}
+    s+='</g>';
+  }
+  const SC=['#8e44ad','#e67e22','#12a38a','#e84393'];let si=0;
+  for(const a in SNAKES){
+    const[x1,y1]=pt(+a),[x2,y2]=pt(SNAKES[a]),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,col=SC[si++];
+    let d='';
+    for(let i=0;i<=40;i++){const t=i/40,o=Math.sin(t*Math.PI*4)*18*(1-t*.4);d+=(i?'L':'M')+(x1+dx*t+nx*o).toFixed(1)+' '+(y1+dy*t+ny*o).toFixed(1)}
+    s+=`<g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="${d}" stroke="${col}" stroke-width="15"/><path d="${d}" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-dasharray="1 16"/></g>`;
+    s+=`<circle cx="${x1}" cy="${y1}" r="16" fill="${col}"/><circle cx="${x1-6}" cy="${y1-5}" r="5.5" fill="#fff"/><circle cx="${x1+6}" cy="${y1-5}" r="5.5" fill="#fff"/><circle cx="${x1-5}" cy="${y1-4}" r="2.5" fill="#111"/><circle cx="${x1+7}" cy="${y1-4}" r="2.5" fill="#111"/><path d="M${x1-4} ${y1+6}q4 4 8 0" stroke="#fff" stroke-width="2" fill="none"/><path d="M${x1} ${y1+14}v10m0 0l-4 4m4-4l4 4" stroke="#e63946" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  }
+  $('#svg').innerHTML=s;
+  document.querySelectorAll('.pawn').forEach(e=>e.remove());
+  P.forEach((p,i)=>{const e=document.createElement('div');e.className='pawn';e.innerHTML=`<span style="background:${COLORS[i]}"></span>`;e.firstChild.textContent=[...p.name][0].toUpperCase();$('#board').appendChild(e);p.el=e;place(i,p.pos)});
+}
+function place(i,n,slow){
+  const e=P[i].el,[x,y]=xy(n);
+  e.style.transition=slow?'left 1s ease-in-out,top 1s ease-in-out':'';
+  e.style.left=(x+(i%2?1:-1)*1.7)+'%';e.style.top=(y+(i<2?-1:1)*3.4)+'%';
+}
+function hop(i){P[i].el.firstChild.animate([{transform:'translateY(0)'},{transform:'translateY(-70%) scale(1.15)'},{transform:'translateY(0)'}],{duration:260})}
+
+/* ui */
+const DOTS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function face(v){$('#dice').innerHTML=Array.from({length:9},(_,i)=>`<i class="${DOTS[v].includes(i)?'d':''}"></i>`).join('')}
+function msg(t){$('#msg').textContent=t}
+function ui(){
+  const p=P[turn];
+  $('#tc').style.background=COLORS[turn];$('#tn').textContent='Giliran: '+p.name;
+  $('#players').innerHTML=P.map((q,i)=>`<div class="pl ${i===turn?'act':''}"><i style="background:${COLORS[i]}"></i><div><strong>${esc(q.name)}</strong><small>Kotak ${q.pos}</small></div><em>${q.score}</em></div>`).join('');
+  P.forEach((q,i)=>q.el.classList.toggle('act',i===turn));
+  $('#rollBtn').disabled=busy;
+}
+
+/* game */
+function startGame(){
+  P=Array.from({length:nP},(_,i)=>({name:(names[i]||'').trim()||'Pemain '+(i+1),pos:1,score:0}));
+  turn=0;busy=false;used.clear();
+  show('s-game');build();face(1);ui();msg('Tekan “Lempar Dadu” untuk memulai!');
+}
+async function roll(){
+  if(busy)return;busy=true;ui();
+  const p=P[turn],d=$('#dice');let v=1;d.classList.add('roll');
+  for(let k=0;k<9;k++){v=1+Math.floor(Math.random()*6);face(v);await sleep(90)}
+  d.classList.remove('roll');
+  msg(`${p.name} mendapat angka ${v}.`);await sleep(450);
+  if(p.pos+v>50){msg(`${p.name} butuh angka yang pas untuk ke kotak 50. Giliran berikutnya!`);await sleep(1400);return next()}
+  await walk(turn,p.pos+v);
+  await land(false);
+}
+async function walk(i,to){const p=P[i];while(p.pos<to){p.pos++;place(i,p.pos);hop(i);await sleep(300);ui()}}
+async function land(bonus){
+  const p=P[turn];
+  if(p.pos===50)return win();
+  const up=LADDERS[p.pos],dn=SNAKES[p.pos];
+  if(up||dn){
+    msg(up?`🪜 Tangga! ${p.name} naik ke kotak ${up}.`:`🐍 Ada ular! ${p.name} turun ke kotak ${dn}.`);
+    await sleep(500);p.pos=up||dn;place(turn,p.pos,true);await sleep(1150);ui();
+    return next();
+  }
+  if(!bonus&&QSQ.has(p.pos))return ask();
+  next();
+}
+function next(){turn=(turn+1)%P.length;busy=false;ui();msg(`Giliran ${P[turn].name}. Lempar dadunya!`)}
+
+function pick(sq){
+  const l=sq<20?0:sq<38?1:2;
+  let pool=Q.map((q,i)=>i).filter(i=>Q[i][0]===l&&!used.has(i));
+  if(!pool.length){Q.forEach((q,i)=>{if(q[0]===l)used.delete(i)});pool=Q.map((q,i)=>i).filter(i=>Q[i][0]===l)}
+  const id=pool[Math.floor(Math.random()*pool.length)];used.add(id);return id;
+}
+function ask(){
+  const p=P[turn],id=pick(p.pos),q=Q[id];
+  const opts=q[2].map((t,i)=>({t,ok:i===0}));
+  for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
+  msg(`${p.name} berhenti di kotak soal ❓`);
+  $('#qc').innerHTML=`<div><span class="tag t${q[0]}">${LV[q[0]]}</span><small>Kotak ${p.pos} · untuk ${esc(p.name)}</small></div><div class="qt">${esc(q[1])}</div>`+
+    opts.map((o,i)=>`<button class="opt" data-i="${i}"><b>${'ABCD'[i]}</b><span>${esc(o.t)}</span></button>`).join('')+'<div id="fbk"></div>';
+  modal('#m-q',true);
+  document.querySelectorAll('#qc .opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i,opts,q));
+}
+function answer(i,opts,q){
+  const p=P[turn],ok=opts[i].ok;
+  document.querySelectorAll('#qc .opt').forEach((b,k)=>{b.disabled=true;if(opts[k].ok)b.classList.add('ok');else if(k===i)b.classList.add('no')});
+  if(ok){p.score+=PTS[q[0]];ui()}
+  $('#fbk').innerHTML=`<div class="fb ${ok?'ok':'no'}"><h3>${ok?`✅ Benar! +${PTS[q[0]]} poin`:'❌ Belum tepat'}</h3><div><strong>Pembahasan:</strong> ${esc(q[3])}</div><div style="margin-top:6px">${ok?'Kamu dapat bonus 1 langkah!':'Tidak ada bonus langkah.'}</div></div><button class="btn" id="bNext" style="width:100%;margin-top:12px">Lanjut</button>`;
+  $('#bNext').onclick=async()=>{
+    modal('#m-q',false);
+    if(ok&&p.pos<50){msg(`Bonus 1 langkah untuk ${p.name}!`);await sleep(300);await walk(turn,p.pos+1);await land(true)}
+    else next();
+  };
+}
+function win(){
+  const w=P[turn],rk=[w,...P.filter(x=>x!==w).sort((a,b)=>b.pos-a.pos||b.score-a.score)];
+  msg(`🏆 ${w.name} sampai di kotak 50!`);
+  $('#wc').innerHTML=`<div style="font-size:4rem">🏆</div><h2>${esc(w.name)} menang!</h2><div>Selamat, kamu sampai di kotak 50 lebih dulu.</div><ul class="rank">${rk.map((x,i)=>`<li><b>${i+1}</b><span>${esc(x.name)}</span><small>Kotak ${x.pos} · ${x.score} poin</small></li>`).join('')}</ul><button class="btn" id="bAgain" style="width:100%">Main Lagi</button><button class="btn alt sm" id="bHome" style="width:100%;margin-top:12px">Menu Utama</button>`;
+  modal('#m-win',true);confetti();
+  $('#bAgain').onclick=()=>{modal('#m-win',false);startGame()};
+  $('#bHome').onclick=()=>{modal('#m-win',false);show('s-start')};
+}
+function confetti(){
+  for(let i=0;i<60;i++){const e=document.createElement('div');e.className='cf';
+    e.style.cssText=`left:${Math.random()*100}vw;background:${['#ff4d6d','#ffb703','#2d9cff','#2fc76a','#b266ff'][i%5]};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*.8}s`;
+    document.body.appendChild(e);setTimeout(()=>e.remove(),5500)}
+}
+
+/* events */
+$('#bStart').onclick=()=>{renderSetup();show('s-setup')};
+$('#bBack').onclick=()=>show('s-start');
+$('#bGo').onclick=startGame;
+$('#rollBtn').onclick=roll;
+$('#bMenu').onclick=()=>{if(busy)return msg('Tunggu giliran selesai dulu, lalu buka Menu.');show('s-start')};
+document.querySelectorAll('[data-rules]').forEach(b=>b.onclick=()=>modal('#m-rules',true));
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>modal('#m-rules',false));
+face(1);
+</script>
+</body>
+</html>
